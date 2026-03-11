@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEK 8.6 Bingo Master</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: white; text-align: center; margin: 0; padding: 20px; }
+        .game-container { max-width: 600px; margin: auto; background: #1e1e1e; padding: 20px; border-radius: 15px; border: 2px solid #3498db; position: relative; }
+        h1 { color: #3498db; margin-top: 0; }
+        #question-display { background: #2c3e50; padding: 15px; border-radius: 10px; margin-bottom: 20px; min-height: 60px; border-left: 5px solid #f1c40f; font-style: italic; display: flex; align-items: center; justify-content: center; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+        .cell { aspect-ratio: 1/1; background: #34495e; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border-radius: 5px; cursor: pointer; transition: 0.2s; padding: 4px; border: 2px solid transparent; }
+        .cell:hover { background: #5d6d7e; border-color: #f1c40f; }
+        .cell.marked { background: #27ae60; font-weight: bold; box-shadow: inset 0 0 10px #000; border-color: #2ecc71; }
+        .free { background: #e74c3c !important; }
+        .btn { padding: 12px 25px; font-size: 1rem; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; margin: 5px; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .draw-btn { background: #f1c40f; color: black; }
+        .reset-btn { background: #95a5a6; color: white; }
+        
+        /* Simple CSS Confetti */
+        .confetti { position: absolute; width: 10px; height: 10px; background: #f1c40f; animation: fall 3s linear forwards; z-index: 100; }
+        @keyframes fall { to { transform: translateY(500px) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="game-box">
+    <h1>TEK 8.6 Bingo Master</h1>
+    
+    <div id="question-display">Click "Draw Question" to start your review!</div>
+
+    <div class="grid" id="board"></div>
+
+    <button class="btn draw-btn" onclick="drawQuestion()">Draw Question</button>
+    <button class="btn reset-btn" onclick="generateBoard()">New Board</button>
+</div>
+
+<script>
+    const data = [
+        { q: "5g A + 5g B in a sealed jar. Total mass?", a: "10g" },
+        { q: "Reactants are on the ___ side.", a: "Left" },
+        { q: "Products are on the ___ side.", a: "Right" },
+        { q: "The 'big' number in front of a formula.", a: "Coefficient" },
+        { q: "The 'small' number for atom count.", a: "Subscript" },
+        { q: "Total H atoms in 3H2O?", a: "6 atoms" },
+        { q: "No matter can enter or escape.", a: "Closed System" },
+        { q: "System where gas can escape.", a: "Open System" },
+        { q: "Missing mass in an open beaker is usually...", a: "Gas" },
+        { q: "The arrow (→) in an equation.", a: "Yields" },
+        { q: "Left side = Right side (atoms).", a: "Balanced" },
+        { q: "Matter is not created or destroyed.", a: "Mass Law" },
+        { q: "Everything in the universe.", a: "Matter" },
+        { q: "Reaction: 10g + 12g -> ?", a: "22g" },
+        { q: "Total O atoms in 2O2?", a: "4 atoms" },
+        { q: "Reactant side of H2 + O2 -> H2O.", a: "H2 + O2" },
+        { q: "Total atoms in CH4?", a: "5 atoms" },
+        { q: "Reactants are the ___ of the reaction.", a: "Ingredients" }
+    ];
+
+    function generateBoard() {
+        const board = document.getElementById('board');
+        board.innerHTML = '';
+        let allAnswers = data.map(item => item.a);
+        while(allAnswers.length < 24) allAnswers.push("N/A");
+        
+        let shuffled = allAnswers.sort(() => 0.5 - Math.random());
+        
+        for (let i = 0; i < 25; i++) {
+            let cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.setAttribute('data-index', i);
+            if (i === 12) {
+                cell.innerText = "FREE";
+                cell.classList.add('free', 'marked');
+            } else {
+                cell.innerText = shuffled.pop();
+                cell.onclick = function() { 
+                    this.classList.toggle('marked'); 
+                    checkWin();
+                };
+            }
+            board.appendChild(cell);
+        }
+    }
+
+    function drawQuestion() {
+        const randomItem = data[Math.floor(Math.random() * data.length)];
+        document.getElementById('question-display').innerText = randomItem.q;
+    }
+
+    function checkWin() {
+        const cells = document.getElementsByClassName('cell');
+        const winPatterns = [
+            [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24], // Rows
+            [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24], // Cols
+            [0,6,12,18,24], [4,8,12,16,20] // Diagonals
+        ];
+
+        for (let pattern of winPatterns) {
+            if (pattern.every(index => cells[index].classList.contains('marked'))) {
+                celebrate();
+                return;
+            }
+        }
+    }
+
+    function celebrate() {
+        document.getElementById('question-display').innerHTML = "✨ BINGO! MASS CONSERVED! ✨";
+        for (let i = 0; i < 50; i++) {
+            let conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + '%';
+            conf.style.backgroundColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+            document.getElementById('game-box').appendChild(conf);
+        }
+    }
+
+    generateBoard();
+</script>
+
+</body>
+</html>
